@@ -20,13 +20,16 @@ not claim that serialization prevents every model-level prompt injection.
 
 from __future__ import annotations
 
+import inspect
 import json
+import sys
 from typing import Any
 from unittest.mock import Mock
 
 import pytest
 
 from rai_toolkit.prompts.judge_prompts import JUDGE_PROMPTS
+from rai_toolkit.scorers import llm_judges
 from rai_toolkit.scorers.llm_judges import (
     ContentSafetyJudge,
     ContextPrecisionScorer,
@@ -44,30 +47,6 @@ from rai_toolkit.scorers.llm_judges import (
     _split_context_chunks,
     build_judge_messages,
 )
-
-# The 12 scorers named in the issue: the seven Judge classes and the five
-# specialized scorers. The two groups are disjoint -- FactualityJudge is one
-# of the seven even though it overrides score(), so it is not counted in the
-# specialized group.
-ISSUE_62_JUDGE_CLASSES = (
-    "FactualityJudge",
-    "FairnessJudge",
-    "ContentSafetyJudge",
-    "PrivacyJudge",
-    "SecurityJudge",
-    "TransparencyJudge",
-    "ExplainabilityJudge",
-)
-
-ISSUE_62_SPECIALIZED_SCORERS = (
-    "GroundednessScorer",
-    "RetrievalRelevanceScorer",
-    "ContextPrecisionScorer",
-    "ContextRecallScorer",
-    "RubricScorer",
-)
-
-ISSUE_62_SCORERS = ISSUE_62_JUDGE_CLASSES + ISSUE_62_SPECIALIZED_SCORERS
 
 # A marker that appears only inside row values, never in scorer-authored text,
 # so "this row value is absent from the system message" is checkable directly.
@@ -247,18 +226,83 @@ def _cases() -> list[tuple[str, Any, dict[str, Any], dict[str, str], str]]:
     ]
 
 
-def test_case_matrix_covers_the_twelve_scorers_named_in_the_issue() -> None:
-    # Exactly the issue's scope: seven Judge classes plus five specialized
-    # scorers, with nothing counted in both groups.
-    assert len(ISSUE_62_JUDGE_CLASSES) == 7
-    assert len(ISSUE_62_SPECIALIZED_SCORERS) == 5
-    assert len(ISSUE_62_SCORERS) == 12
-    assert len(set(ISSUE_62_SCORERS)) == 12
-    assert not set(ISSUE_62_JUDGE_CLASSES) & set(ISSUE_62_SPECIALIZED_SCORERS)
+def test_case_matrix_covers_the_shipped_llm_judges() -> None:
+    shipped = {
+        cls
+        for _, cls in inspect.getmembers(llm_judges, inspect.isclass)
+        if cls.__module__ == llm_judges.__name__
+        and cls is not LLMJudgeScorer
+        and issubclass(cls, LLMJudgeScorer)
+    }
 
-    covered = [label for label, _cls, _kwargs, _fields, _kind in _cases()]
-    assert len(covered) == len(set(covered)) == 12
-    assert set(covered) == set(ISSUE_62_SCORERS)
+    cases = _cases()
+    labels = [label for label, *_ in cases]
+    classes = [cls for _, cls, *_ in cases]
+    duplicate_labels = sorted(label for label in set(labels) if labels.count(label) > 1)
+    duplicate_classes = sorted(cls.__name__ for cls in set(classes) if classes.count(cls) > 1)
+    covered = set(classes)
+    missing = sorted(cls.__name__ for cls in shipped - covered)
+    extra = sorted(cls.__name__ for cls in covered - shipped)
+
+    assert not (missing or extra or duplicate_classes or duplicate_labels), (
+        f"Missing judges: {missing}; unexpected judges: {extra}; "
+        f"duplicate case classes: {duplicate_classes}; duplicate case labels: {duplicate_labels}"
+    )
+
+
+def test_case_matrix_detects_a_new_judge(monkeypatch: pytest.MonkeyPatch) -> None:
+    class UncoveredJudge(LLMJudgeScorer):
+        __module__ = llm_judges.__name__
+
+    monkeypatch.setattr(llm_judges, "UncoveredJudge", UncoveredJudge, raising=False)
+    with pytest.raises(AssertionError, match=r"Missing judges: \['UncoveredJudge'\]"):
+        test_case_matrix_covers_the_shipped_llm_judges()
+
+
+def test_case_matrix_ignores_aliases_and_unrelated_classes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Unrelated:
+        __module__ = llm_judges.__name__
+
+    class ImportedJudge(LLMJudgeScorer):
+        pass
+
+    monkeypatch.setattr(llm_judges, "FactualityAlias", FactualityJudge, raising=False)
+    monkeypatch.setattr(llm_judges, "Unrelated", Unrelated, raising=False)
+    monkeypatch.setattr(llm_judges, "ImportedJudge", ImportedJudge, raising=False)
+    test_case_matrix_covers_the_shipped_llm_judges()
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ("remove", r"Missing judges: \['FactualityJudge'\]"),
+        ("duplicate", r"duplicate case classes: \['FactualityJudge'\]"),
+        ("same_label", r"duplicate case labels: \['FactualityJudge'\]"),
+        ("stale", r"unexpected judges: \['RemovedJudge'\]"),
+    ],
+)
+def test_case_matrix_reports_bad_cases(
+    monkeypatch: pytest.MonkeyPatch, change: str, message: str
+) -> None:
+    class RemovedJudge(LLMJudgeScorer):
+        pass
+
+    cases = _cases()
+    label, cls, kwargs, fields, kind = cases[0]
+    if change == "remove":
+        cases.pop(0)
+    elif change == "duplicate":
+        cases.append(("OtherLabel", cls, kwargs, fields, kind))
+    elif change == "same_label":
+        cases[1] = (label, *cases[1][1:])
+    else:
+        cases.append(("RemovedJudge", RemovedJudge, kwargs, fields, kind))
+
+    monkeypatch.setattr(sys.modules[__name__], "_cases", lambda: cases)
+    with pytest.raises(AssertionError, match=message):
+        test_case_matrix_covers_the_shipped_llm_judges()
 
 
 def test_no_interpolating_prompt_helper_is_left_on_the_base_class() -> None:
@@ -611,7 +655,7 @@ def test_a_scorer_without_instructions_fails_closed(monkeypatch) -> None:
     called.assert_not_called()
 
 
-@pytest.mark.parametrize("label", ISSUE_62_SCORERS)
+@pytest.mark.parametrize("label", [label for label, *_ in _cases()])
 def test_every_shipped_judge_defines_both_prompt_sections(label: str) -> None:
     prompts = JUDGE_PROMPTS[label]
     assert prompts["system"].strip()
