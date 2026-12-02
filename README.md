@@ -618,6 +618,15 @@ summaries. For live spend, rely on **Weave's built-in per-op cost
 tracking**: it records token counts × model price automatically once
 `weave.init()` has run.
 
+The judge model used for pricing is resolved from the explicit argument,
+then the `RAI_JUDGE_MODEL` environment variable, then a built-in default.
+Estimates for a supported model assume every scorer column is one paid LLM
+call at 800 prompt tokens and 150 completion tokens per call. If the
+resolved model has no entry in the pricing table, the estimate is reported
+as unavailable (`status: "unavailable"`, `reason: "unknown_model_pricing"`)
+in the JSON, text, and HTML report surfaces; no other model's prices are
+substituted and no dollar figure is shown.
+
 ## Drift monitoring & reassessment cadence (`rai_toolkit.monitoring`)
 
 One-shot assessment is a snapshot. `rai_toolkit.monitoring` exposes
