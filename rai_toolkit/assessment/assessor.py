@@ -212,6 +212,12 @@ class AssessmentResult:
                 f"  Cost estimate (upper bound): ~${ce['estimated_usd_upper_bound']:.4f} USD "
                 f"({ce.get('assumed_llm_calls_upper_bound', '?')} LLM calls @ {ce.get('judge_model_for_pricing', '')})"
             )
+        elif self.cost_estimate and self.cost_estimate.get("status") == "unavailable":
+            ce = self.cost_estimate
+            lines.append(
+                "  Cost estimate: unavailable "
+                f"(no pricing known for judge model '{ce.get('requested_judge_model', '')}')"
+            )
         lines += [
             "",
             "  Why this verdict",
@@ -2041,6 +2047,14 @@ def _render_html(result: "AssessmentResult") -> str:
         finops_line = (
             f'<div class="muted">Cost estimate (upper bound): '
             f'~${ce["estimated_usd_upper_bound"]:.4f} USD · '
+            f'backend <code>{html.escape(result.evaluation_backend)}</code></div>'
+        )
+    elif result.cost_estimate and result.cost_estimate.get("status") == "unavailable":
+        ce = result.cost_estimate
+        finops_line = (
+            f'<div class="muted">Cost estimate: unavailable '
+            f'(no pricing known for judge model '
+            f'<code>{html.escape(str(ce.get("requested_judge_model", "")))}</code>) · '
             f'backend <code>{html.escape(result.evaluation_backend)}</code></div>'
         )
 

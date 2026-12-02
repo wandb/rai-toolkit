@@ -27,19 +27,44 @@ def estimate_assessment_run_cost(
     preset: str,
     judge_model: str | None = None,
 ) -> dict[str, Any] | None:
-    """Upper-bound USD estimate; see integrations docstring for semantics."""
+    """Upper-bound USD estimate; see integrations docstring for semantics.
+
+    When the resolved judge model has no entry in ``MODEL_PRICING``, the
+    estimate is reported as unavailable instead of silently pricing the
+    run with another model's rates.
+    """
     items = getattr(eval_results, "items", None) or []
     if not items:
         return None
-    model = judge_model or os.environ.get("RAI_JUDGE_MODEL", "gpt-4o-mini")
-    pricing = MODEL_PRICING.get(model, MODEL_PRICING["gpt-4o-mini"])
+    model = judge_model or os.environ.get("RAI_JUDGE_MODEL") or "gpt-4o-mini"
     n = len(items)
     m = max(len(getattr(it, "scores", {}) or {}) for it in items)
     calls = n * max(m, 1)
     tin, tout = 800, 150
+    pricing = MODEL_PRICING.get(model)
+    if pricing is None:
+        return {
+            "preset": preset,
+            "status": "unavailable",
+            "reason": "unknown_model_pricing",
+            "requested_judge_model": model,
+            "judge_model_for_pricing": None,
+            "estimated_usd_upper_bound": None,
+            "assumed_llm_calls_upper_bound": calls,
+            "assumed_tokens_per_call": {"prompt": tin, "completion": tout},
+            "note": (
+                f"Cost estimate unavailable: no pricing is known for judge "
+                f"model '{model}', so no dollar figure is reported. Add the "
+                "model to MODEL_PRICING to enable estimates for it. For live "
+                "spend, rely on Weave's built-in per-op cost tracking when "
+                "weave.init() is on."
+            ),
+        }
     usd = calls * (tin * pricing["prompt"] + tout * pricing["completion"])
     return {
         "preset": preset,
+        "status": "available",
+        "requested_judge_model": model,
         "judge_model_for_pricing": model,
         "estimated_usd_upper_bound": round(usd, 4),
         "assumed_llm_calls_upper_bound": calls,
