@@ -8,7 +8,7 @@ SPDX-PackageName: rai-toolkit
 
 Thank you to everyone contributing code, tests, documentation, bug reports, and
 review to rai-toolkit. The table below credits merged contributions verified
-against `main` through November 23, 2026. It is alphabetical by GitHub handle
+against `main` through December 6, 2026. It is alphabetical by GitHub handle
 and is not a ranking or a complete record of non-code contributions.
 
 Karan Nisar ([@knisar](https://github.com/knisar)) created and maintains the
@@ -32,6 +32,7 @@ toolkit. Community contributions include:
 | [@dvd233](https://github.com/dvd233) | Explicit adapter call-time options ([#65](https://github.com/wandb/rai-toolkit/pull/65)) |
 | [@EffNine](https://github.com/EffNine) | Configured scorer names in Weave ([#33](https://github.com/wandb/rai-toolkit/pull/33)) |
 | [@GBX-Max1220](https://github.com/GBX-Max1220) | Structured data boundaries in LLM judge prompts ([#114](https://github.com/wandb/rai-toolkit/pull/114)) |
+| [@hamids-ai-automations](https://github.com/hamids-ai-automations) | Production-derived LLM judge prompt-coverage checks, with regressions for missing, stale, and duplicate cases ([#126](https://github.com/wandb/rai-toolkit/pull/126)) |
 | [@HarshRajSinghania](https://github.com/HarshRajSinghania) | Runnable offline tool-call accuracy tutorial ([#104](https://github.com/wandb/rai-toolkit/pull/104)) |
 | [@imshah-id](https://github.com/imshah-id) | Source paths and physical line/column diagnostics for malformed JSON datasets, with parser-compatible regression tests ([#132](https://github.com/wandb/rai-toolkit/pull/132)) |
 | [@Jah-yee](https://github.com/Jah-yee) | Report coverage for unassessed results and failure counts limited to measured failures, with regression tests ([#124](https://github.com/wandb/rai-toolkit/pull/124)) |
