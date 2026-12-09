@@ -29,6 +29,7 @@ from rai_toolkit.scorers.programmatic import (
     ResponseLengthScorer,
 )
 from rai_toolkit.scorers.task_completion import TaskCompletionScorer
+from rai_toolkit.scorers.trajectory import TrajectoryQualityScorer
 from rai_toolkit.scorers.tool_calls import ToolCallAccuracyScorer
 
 __all__ = [
@@ -54,5 +55,6 @@ __all__ = [
     "SecurityJudge",
     "TaskCompletionScorer",
     "ToolCallAccuracyScorer",
+    "TrajectoryQualityScorer",
     "TransparencyJudge",
 ]
