@@ -21,6 +21,7 @@
 !/docs/reproducible_evaluation.md
 !/docs/scorer_authoring.md
 !/docs/self_hosted.md
+!/docs/trajectory_quality.md
 !/docs/examples/
 !/docs/examples/**
 !/.github/

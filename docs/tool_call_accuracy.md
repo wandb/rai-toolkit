@@ -6,6 +6,9 @@ SPDX-PackageName: rai-toolkit
 
 # Tool-call accuracy
 
+For ordered-subsequence, total-call-budget, and consecutive-repeat checks, see
+the [trajectory quality scorer](trajectory_quality.md).
+
 `ToolCallAccuracyScorer` grades a complete, structured invocation trace against
 explicit expected and forbidden calls. It is offline: no provider account, API
 key, Weave project, or network call is required.
