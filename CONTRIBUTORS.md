@@ -8,7 +8,7 @@ SPDX-PackageName: rai-toolkit
 
 Thank you to everyone contributing code, tests, documentation, bug reports, and
 review to rai-toolkit. The table below credits merged contributions verified
-against `main` through December 6, 2026. It is alphabetical by GitHub handle
+against `main` through December 10, 2026. It is alphabetical by GitHub handle
 and is not a ranking or a complete record of non-code contributions.
 
 Karan Nisar ([@knisar](https://github.com/knisar)) created and maintains the
@@ -28,7 +28,7 @@ toolkit. Community contributions include:
 | [@dannyward630](https://github.com/dannyward630) | Platform-independent CSV fixtures verifying exact LF and CRLF preservation in multiline fields ([#128](https://github.com/wandb/rai-toolkit/pull/128)) |
 | [@denis-samatov](https://github.com/denis-samatov) | HR industry preset ([#24](https://github.com/wandb/rai-toolkit/pull/24)) |
 | [@dilipna](https://github.com/dilipna) | Clear assessment CLI errors for unknown dataset names while preserving registered-loader failures, with regression tests ([#139](https://github.com/wandb/rai-toolkit/pull/139)) |
-| [@ducanhnguyen223](https://github.com/ducanhnguyen223) | Repaired enterprise policy-pack example, documentation and offline regression tests ([#117](https://github.com/wandb/rai-toolkit/pull/117)) |
+| [@ducanhnguyen223](https://github.com/ducanhnguyen223) | Repaired enterprise policy-pack example and deterministic trajectory-quality scoring, with documentation and offline regression tests ([#117](https://github.com/wandb/rai-toolkit/pull/117), [#146](https://github.com/wandb/rai-toolkit/pull/146)) |
 | [@dvd233](https://github.com/dvd233) | Explicit adapter call-time options ([#65](https://github.com/wandb/rai-toolkit/pull/65)) |
 | [@EffNine](https://github.com/EffNine) | Configured scorer names in Weave ([#33](https://github.com/wandb/rai-toolkit/pull/33)) |
 | [@GBX-Max1220](https://github.com/GBX-Max1220) | Structured data boundaries in LLM judge prompts ([#114](https://github.com/wandb/rai-toolkit/pull/114)) |
