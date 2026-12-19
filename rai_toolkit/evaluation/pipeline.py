@@ -60,7 +60,10 @@ class EvaluationResults:
         model_name: Name of the model evaluated.
         items: Individual evaluation items with scores.
         summary: Aggregated scores per category.
-        overall_score: Weighted overall compliance score.
+        overall_score: Unweighted mean of the per-category mean scores.
+            Categories with no assessed results are excluded, so each
+            remaining category counts equally regardless of how many
+            results it has.
         overall_passed: Whether the model passes the compliance assessment.
         timestamp: When the evaluation was run.
         metadata: Additional evaluation metadata.
@@ -367,10 +370,12 @@ class RAIEvaluationPipeline:
         return summary
 
     def _compute_overall_score(self, summary: dict[str, dict[str, Any]]) -> float:
-        """Compute weighted overall score from category summaries.
+        """Compute the overall score as the unweighted mean of category means.
 
-        Skips categories with no assessed items; averaging ``None`` (or a
-        synthetic 0) into the overall would misrepresent coverage.
+        Each category's ``mean_score`` counts once, however many assessed
+        results it has. Categories with no assessed results are skipped;
+        averaging ``None`` (or a synthetic 0) into the overall would
+        misrepresent coverage.
         """
         if not summary:
             return 0.0
