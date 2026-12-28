@@ -56,4 +56,4 @@ toolkit. Community contributions include:
 For later changes and the underlying commit record, see the
 [contributor history](https://github.com/wandb/rai-toolkit/graphs/contributors)
 and [merged pull requests](https://github.com/wandb/rai-toolkit/pulls?q=is%3Apr+is%3Amerged).
-Please open a pull request to correct a handle, attribution, or missing credit.
+Please open an [issue](https://github.com/wandb/rai-toolkit/issues) to correct a handle, attribution, or missing credit.

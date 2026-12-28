@@ -783,7 +783,7 @@ integrations/
 
 ## Contributing
 
-PRs welcome. New here? Check the [good first issue](https://github.com/wandb/rai-toolkit/labels/good%20first%20issue) label for scoped starters. The highest-impact contributions right now:
+Only repository collaborators can open pull requests. Report bugs or suggest changes through [GitHub Issues](https://github.com/wandb/rai-toolkit/issues). Only repository collaborators can take on tasks labeled [good first issue](https://github.com/wandb/rai-toolkit/labels/good%20first%20issue). The highest-impact contributions right now:
 - Additional framework mappings (ISO 42001, Colorado AI Act, NYC LL144)
 - More red-team attack templates (with responsible disclosure)
 - Stronger LLM-judge coverage and prompts under `rai_toolkit/prompts`
