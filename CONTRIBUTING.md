@@ -1,6 +1,6 @@
 # Contributing to rai-toolkit
 
-Bug reports and pull requests are welcome. For a substantive change, start with
+Bug reports and pull requests from repository collaborators are welcome. For a substantive change, start with
 an [issue](https://github.com/wandb/rai-toolkit/issues) so the scope and expected
 behaviour are clear.
 
@@ -133,6 +133,8 @@ Before starting, check the issue's Development section and the open pull
 requests for linked work. If an open pull request already addresses the issue,
 join that discussion instead of duplicating the work.
 
+The following steps apply only to authorized repository collaborators. For bug reports or feature requests, use [GitHub Issues](https://github.com/wandb/rai-toolkit/issues).
+
 When you begin:
 
 1. Create a branch and open a draft pull request as soon as you have an initial
@@ -202,7 +204,7 @@ vulnerabilities.
 
 ## Quick start for new contributors
 
-- Scoped starter work lives under the [good first issue](https://github.com/wandb/rai-toolkit/labels/good%20first%20issue) label.
+- Only repository collaborators can take on tasks labeled [good first issue](https://github.com/wandb/rai-toolkit/labels/good%20first%20issue).
 - Framework mappings (ISO/IEC 42001 #6, Colorado AI Act #7, NYC LL144 #8) mirror the existing NIST AI RMF mapping structure in `rai_toolkit/compliance/`.
 - The example policy pack under `rai_toolkit/policies/packs/example_enterprise_pack/` shows the policy format.
 - [`docs/model_adapters.md`](docs/model_adapters.md) is the contract every model adapter is held to — the `predict` signature, where retrieved context may and may not go, the standard metadata keys, lazy optional SDK imports, and `from_args`. Read it before adding or changing an adapter under `rai_toolkit/models/`, and add a `ModelAdapterContractTests` subclass (`tests/model_adapter_contract.py`) to the adapter's test module.
